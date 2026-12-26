@@ -18,6 +18,8 @@ if (!superuser) throw new Error('TEST_DATABASE_URL is missing: a superuser of a 
 const { name } = JSON.parse(readFileSync('package.json', 'utf8')) as { name: string };
 /** Also the first part of its database roles. */
 const serviceName = name.replace(/^@.*\//, '').replaceAll('-', '_');
+if (!/^[a-z_]+$/.test(serviceName))
+  throw new Error('package.json: the name of the service must be letters and hyphens');
 const directory = mkdtempSync(join(tmpdir(), `${serviceName}-test-`));
 const PASSWORD = 'not-a-secret-only-for-tests';
 
@@ -54,9 +56,12 @@ async function createRoles(root: Client): Promise<void> {
   await root.query('SELECT pg_advisory_lock(1)'); // test files run at the same time and roles are shared
   for (const role of [`${serviceName}_migrate`, `${serviceName}_app`, `${serviceName}_relay`]) {
     const { rowCount } = await root.query('SELECT FROM pg_roles WHERE rolname = $1', [role]);
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above
     if (!rowCount) await root.query(`CREATE ROLE ${role} LOGIN`);
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above, PASSWORD is a constant
     await root.query(`ALTER ROLE ${role} PASSWORD '${PASSWORD}'`);
   }
+  // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above
   await root.query(`ALTER ROLE ${serviceName}_app SET statement_timeout = '5s'`);
   await root.query('SELECT pg_advisory_unlock(1)');
 }
@@ -69,6 +74,7 @@ export class TestDatabase {
     const database = new TestDatabase();
     const root = await connect(superuser!);
     await createRoles(root);
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; the name comes from randomUUID()
     await root.query(`CREATE DATABASE ${database.name}`);
     await root.end();
     database.admin = await connect(database.url());
@@ -106,6 +112,7 @@ export class TestDatabase {
   async drop(): Promise<void> {
     await this.admin.end();
     const root = await connect(superuser!);
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; the name comes from randomUUID()
     await root.query(`DROP DATABASE ${this.name} WITH (FORCE)`);
     await root.end();
   }

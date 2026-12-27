@@ -36,6 +36,13 @@ test('a service without a database installs the package without pg, starts and s
   collector.stop();
 });
 
+// GitHub Packages leaves `peerDependenciesMeta` out of what it tells npm, so an optional peer is installed like any other.
+test('no optional peer dependency, because GitHub Packages makes it a required one', () => {
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as Record<string, object | undefined>;
+  assert.equal(manifest['peerDependenciesMeta'], undefined);
+  for (const name of ['pg', 'kysely']) assert.ok(!(name in manifest['peerDependencies']!), name);
+});
+
 test('refuses to start when pg was loaded before the tracing', () => {
   const load = `await import('pg'); await import('@chienhalan5000-ecm/nest-platform/tracing')`;
   assert.throws(

@@ -38,12 +38,12 @@ async function createRoles(root: Client): Promise<void> {
   await root.query('SELECT pg_advisory_lock(1)'); // test files run at the same time and roles are shared
   for (const role of [`${serviceName}_migrate`, `${serviceName}_app`, `${serviceName}_relay`]) {
     const { rowCount } = await root.query('SELECT FROM pg_roles WHERE rolname = $1', [role]);
-    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked in testing.ts
     if (!rowCount) await root.query(`CREATE ROLE ${role} LOGIN`);
-    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above, PASSWORD is a constant
+    // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked in testing.ts, PASSWORD is a constant
     await root.query(`ALTER ROLE ${role} PASSWORD '${PASSWORD}'`);
   }
-  // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked above
+  // nosemgrep: ecm-ts-injection -- DDL takes no parameters; serviceName is checked in testing.ts
   await root.query(`ALTER ROLE ${serviceName}_app SET statement_timeout = '5s'`);
   await root.query('SELECT pg_advisory_unlock(1)');
 }

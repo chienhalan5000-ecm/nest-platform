@@ -30,7 +30,9 @@ process when `pg` was there before.
     await start(AppModule, loadConfig);
 
 A complete service is in [test/sample](test/sample), one without a database in [test/plain](test/plain). A service without a
-database leaves `pg` and `kysely` out of its `package.json`.
+database leaves `pg` and `kysely` out of its `package.json`. One with a database lists both, in the versions of the `devDependencies`
+here: npm does not compare them. They are no `peerDependencies`, because GitHub Packages does not tell npm that a peer is optional, so
+every service would get them.
 
 The test helpers take the name of the service from its `package.json`: `pricing` gets the database roles `pricing_migrate`,
 `pricing_app` and `pricing_relay`. `npm test` has to start in the root of the repo. `/testing/database` also needs

@@ -1,0 +1,21 @@
+# The checks and what fails a build: infra/ci/README.md. There is no image: this repo is a library.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7 4 * * 1' # Mondays: new vulnerabilities appear without a commit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    uses: chienhalan5000-ecm/infra/.github/workflows/security-scan.yml@v1.1.0

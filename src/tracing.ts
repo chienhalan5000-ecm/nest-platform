@@ -13,7 +13,7 @@ import { BatchSpanProcessor, type ReadableSpan, TracerProvider } from '@opentele
 import type { NodeRequest } from '@nestjs/platform-node';
 
 // The instrumentations always record these. They can hold personal data, so they must not leave the process.
-const PRIVATE = ['client.address', 'network.peer.address', 'url.path', 'url.query', 'user_agent.original'];
+const PRIVATE = ['client.address', 'network.peer.address', 'url.full', 'url.path', 'url.query', 'user_agent.original'];
 
 class PrivateBatchSpanProcessor extends BatchSpanProcessor {
   override onEnd(span: ReadableSpan): void {

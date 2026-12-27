@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { after, before, test } from 'node:test';
-import { Collector, HungCollector, type TestDatabase, type Service } from '@chienhalan5000-ecm/nest-platform/testing';
+import { Collector, HungCollector, type Service } from '@chienhalan5000-ecm/nest-platform/testing';
+import type { TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing/database';
 import { createDatabase, startSample } from './sample.ts';
 
 let database: TestDatabase;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { type TestDatabase, type Service } from '@chienhalan5000-ecm/nest-platform/testing';
+import type { Service } from '@chienhalan5000-ecm/nest-platform/testing';
+import type { TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing/database';
 import { createDatabase, startSample } from './sample.ts';
 
 let database: TestDatabase;

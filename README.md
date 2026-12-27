@@ -3,14 +3,15 @@
 The technical code that every ECM service on NestJS shares: `@chienhalan5000-ecm/nest-platform`, private on GitHub Packages.
 Why a package and why there: ADR 0023. Business code stays in the services.
 
-| Import                | What it gives                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `/start`              | `start(AppModule, loadConfig)`: the whole `main.ts`. Tracing first, settings, HTTP, an ordered stop within 10 s           |
-| `/config`             | `platformSettings`, `secretFile`, `postgresUrlFile`, `readConfig`                                                         |
-| `/database`           | `Database` (Kysely, a lost connection becomes a 503) and `DatabaseModule`. The only one that needs `pg` and `kysely`      |
-| `/http`               | `PlatformModule`: errors as problem+json, input schemas, unknown query parameters, `/healthz`, `/readyz`. `start` adds it |
-| `/logger`, `/tracing` | JSON log lines with the trace id; OpenTelemetry. `start` uses both                                                        |
-| `/testing`            | `TestDatabase`, `Service`, `Proxy`, `Collector`, `HungCollector`: the built service as a process, with a real PostgreSQL  |
+| Import                | What it gives                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `/start`              | `start(AppModule, loadConfig)`: the whole `main.ts`. Tracing first, settings, HTTP, an ordered stop within 10 s                       |
+| `/config`             | `platformSettings`, `secretFile`, `postgresUrlFile`, `readConfig`                                                                     |
+| `/database`           | `Database` (Kysely, a lost connection becomes a 503) and `DatabaseModule`. The only one a running service needs `pg` and `kysely` for |
+| `/http`               | `PlatformModule`: errors as problem+json, input schemas, unknown query parameters, `/healthz`, `/readyz`. `start` adds it             |
+| `/logger`, `/tracing` | JSON log lines with the trace id; OpenTelemetry. `start` uses both                                                                    |
+| `/testing`            | `Service`, `Collector`, `HungCollector`, `secretFile`: the built service as a process                                                 |
+| `/testing/database`   | `TestDatabase`, `Proxy`: a real PostgreSQL with the migrations of the service. Needs `pg` and `dbmate` in the service                 |
 
 ## Use it in a service
 
@@ -31,8 +32,9 @@ process when `pg` was there before.
 A complete service is in [test/sample](test/sample), one without a database in [test/plain](test/plain). A service without a
 database leaves `pg` and `kysely` out of its `package.json`.
 
-`/testing` takes the name of the service from its `package.json`: `pricing` gets the database roles `pricing_migrate`,
-`pricing_app` and `pricing_relay`. It needs `dbmate` in the service, and `npm test` has to start in the root of its repo.
+The test helpers take the name of the service from its `package.json`: `pricing` gets the database roles `pricing_migrate`,
+`pricing_app` and `pricing_relay`. `npm test` has to start in the root of the repo. `/testing/database` also needs
+`TEST_DATABASE_URL`, a superuser of a throwaway PostgreSQL; a service without a database does not import it.
 
 A new repo also needs, once:
 

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { after, before, test } from 'node:test';
-import { Collector, type TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing';
+import { promisify } from 'node:util';
+import { Collector } from '@chienhalan5000-ecm/nest-platform/testing';
+import type { TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing/database';
 import { createDatabase, startSample } from './sample.ts';
 
 let database: TestDatabase;
@@ -49,4 +52,16 @@ test('keeps a query string out of traces and logs, also when it is refused', asy
   await service.stop();
   assert.equal(collector.spans.length - seen, 2);
   assert.doesNotMatch(JSON.stringify(collector.spans) + service.output.join(), /0912345678/);
+});
+
+test('keeps the address of an outgoing request out of traces', async () => {
+  const call = `const { tracing } = await import('@chienhalan5000-ecm/nest-platform/tracing');
+    const { get } = await import('node:http');
+    await new Promise((done) => get('http://127.0.0.1:9/users/0912345678?phone=0912345678').on('error', done));
+    await tracing.shutdown();`;
+  const env = { ...process.env, OTEL_EXPORTER_OTLP_ENDPOINT: collector.url };
+  const seen = collector.spans.length;
+  await promisify(execFile)(process.execPath, ['--input-type=module', '-e', call], { env });
+  assert.equal(collector.spans.length - seen, 1);
+  assert.doesNotMatch(JSON.stringify(collector.spans), /0912345678/);
 });

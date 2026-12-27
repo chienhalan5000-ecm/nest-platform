@@ -1,5 +1,6 @@
 // Starts the sample service in test/sample with the helpers that the services use.
-import { connect, secretFile, Service, TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing';
+import { secretFile, Service } from '@chienhalan5000-ecm/nest-platform/testing';
+import { TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing/database';
 
 const MAIN = 'build/sample/main.js';
 
@@ -8,11 +9,5 @@ export const startSample = (url: string, env: Record<string, string> = {}): Prom
 
 export const refuseSample = (env: Record<string, string>) => Service.refuse(env, MAIN);
 
-export async function createDatabase(): Promise<TestDatabase> {
-  const database = await TestDatabase.create({ migrated: false });
-  const owner = await connect(database.url('migrate'));
-  await owner.query(`CREATE TABLE ping (id uuid PRIMARY KEY, version bigint NOT NULL);
-                     CREATE TABLE ping_event (ping_id uuid NOT NULL, version bigint NOT NULL)`);
-  await owner.end();
-  return database;
-}
+/** With the tables from db/migrations. */
+export const createDatabase = () => TestDatabase.create();

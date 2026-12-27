@@ -19,10 +19,13 @@ test('a service without a database installs the package without pg, starts and s
   const dependencies = Object.fromEntries(
     [...needed, 'reflect-metadata', 'rxjs', 'zod'].map((name) => [name, devDependencies[name]]),
   );
-  writeFileSync(join(directory, 'package.json'), JSON.stringify({ type: 'module', dependencies }));
+  writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: 'plain', type: 'module', dependencies }));
   copyFileSync('build/plain/main.js', join(directory, 'main.js'));
   npm('install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', `./${packed.filename}`);
   for (const name of ['pg', 'kysely']) assert.ok(!existsSync(join(directory, 'node_modules', name)), name);
+  const { TEST_DATABASE_URL: _, ...env } = process.env;
+  const load = `await import('@chienhalan5000-ecm/nest-platform/testing')`;
+  execFileSync(process.execPath, ['--input-type=module', '-e', load], { cwd: directory, env }); // for its tests
 
   const collector = await Collector.start();
   const service = await Service.start({ OTEL_EXPORTER_OTLP_ENDPOINT: collector.url }, join(directory, 'main.js'));

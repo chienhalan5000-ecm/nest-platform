@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { Database as PlatformDatabase } from '@chienhalan5000-ecm/nest-platform/database';
-import { Proxy, type TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing';
+import { Proxy, type TestDatabase } from '@chienhalan5000-ecm/nest-platform/testing/database';
 import { createDatabase, startSample } from './sample.ts';
 
 class Database extends PlatformDatabase<{ ping: { id: string; version: number } }> {}

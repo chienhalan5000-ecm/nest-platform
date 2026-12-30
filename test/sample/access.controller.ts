@@ -83,6 +83,12 @@ export class AccessController extends Inherited {
   }
 
   @Public()
+  @Get('unchecked/record/:id')
+  record(@Param({ schema: z.record(z.string(), z.string()) }) _ids: unknown) {
+    return 'reached';
+  }
+
+  @Public()
   @Post('unchecked/wrapped')
   @Wrapped()
   wrapped(@Body() _body: unknown) {

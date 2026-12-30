@@ -46,6 +46,7 @@ for (const [what, method, path, handler] of [
   ['a path parameter only through the request', 'GET', 'request/7', 'request'],
   ['a path parameter that it does not declare', 'GET', `forgotten/7/${shop}`, 'forgotten'],
   ['a path parameter that the schema for all of them does not name', 'GET', `unnamed/7/${shop}`, 'unnamed'],
+  ['path parameters with a schema that names none of them', 'GET', 'record/7', 'record'],
   ['a body, below a decorator that replaces the method,', 'POST', 'wrapped', 'wrapped'],
 ] as const) {
   test(`a route that takes ${what} without a schema is refused, and the log names it`, async () => {

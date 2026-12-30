@@ -39,9 +39,11 @@ The test helpers take the name of the service from its `package.json`: `pricing`
 `TEST_DATABASE_URL`, a superuser of a throwaway PostgreSQL; a service without a database does not import it.
 
 A route is closed until it says who may call it: without `@Public()` from `/http` it answers 401. The mark goes on a method, never
-on a whole class. Every body and every path parameter needs a `schema`: a route without one answers 500, and the log names it. Not
-checked: `@Query`, `@Headers` and cookies without a `schema`, and a body that comes from `@Req()` or a decorator of your own. A
-401 or 403 leaves one log line, `Request refused`, with the status and the template of the route.
+on a whole class. Every body and every path parameter needs a `schema`: a route without one answers 500, and the log names it. One
+schema for all path parameters is a plain `z.object` that names each of them, without `.transform()`, `.readonly()` or `.and()`;
+the log calls any other one missing. Not checked: `@Query`, `@Headers` and cookies without a `schema`, and a body that comes from
+`@Req()` or a decorator of your own. A 401 or 403 leaves one log line, `Request refused`, with the status and the template of the
+route.
 
 A new repo also needs, once:
 

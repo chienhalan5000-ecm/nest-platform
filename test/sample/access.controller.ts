@@ -18,6 +18,8 @@ class Inherited {
   }
 }
 
+const both = z.object({ shop: z.uuid(), id: z.uuid() });
+
 /** What a new route can forget, and what the platform does then. */
 @Controller('access')
 export class AccessController extends Inherited {
@@ -30,6 +32,12 @@ export class AccessController extends Inherited {
   @Get('forbidden/:id')
   forbidden(@Param('id', { schema: z.string() }) id: string) {
     throw new ForbiddenException(`Not for ${id}`);
+  }
+
+  @Public()
+  @Get('checked/:shop/:id')
+  checkedTogether(@Param({ schema: both }) ids: z.infer<typeof both>) {
+    return ids;
   }
 
   @Public()
@@ -65,6 +73,12 @@ export class AccessController extends Inherited {
   @Public()
   @Get('unchecked/forgotten/:shop/:id')
   forgotten(@Param('id', { schema: z.uuid() }) _id: string) {
+    return 'reached';
+  }
+
+  @Public()
+  @Get('unchecked/unnamed/:shop/:id')
+  unnamed(@Param({ schema: both.pick({ id: true }) }) _ids: unknown) {
     return 'reached';
   }
 

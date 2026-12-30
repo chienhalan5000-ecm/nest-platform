@@ -75,6 +75,7 @@ test('keeps the text of an error that a service records itself out of traces', a
     const { trace } = await import('@opentelemetry/api');
     const span = trace.getTracer('test').startSpan('import');
     span.recordException(new TypeError('phone 0912345678'));
+    span.recordException('phone 0912345678');
     span.end();
     await tracing.shutdown();`;
   const env = { ...process.env, OTEL_EXPORTER_OTLP_ENDPOINT: collector.url };

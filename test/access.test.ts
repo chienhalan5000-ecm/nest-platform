@@ -31,6 +31,13 @@ test('a route with a schema for its path parameter works and checks it, also whe
   assert.equal((await fetch(`${service.url}/access/checked/7`)).status, 422);
 });
 
+test('one schema for all path parameters works and checks them', async () => {
+  const response = await fetch(`${service.url}/access/checked/${shop}/${shop}`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { shop, id: shop });
+  assert.equal((await fetch(`${service.url}/access/checked/7/${shop}`)).status, 422);
+});
+
 for (const [what, method, path, handler] of [
   ['a body', 'POST', 'body', 'body'],
   ['one field of a body', 'POST', 'field', 'field'],
@@ -38,6 +45,7 @@ for (const [what, method, path, handler] of [
   ['one of two path parameters', 'GET', `path/${shop}/7`, 'path'],
   ['a path parameter only through the request', 'GET', 'request/7', 'request'],
   ['a path parameter that it does not declare', 'GET', `forgotten/7/${shop}`, 'forgotten'],
+  ['a path parameter that the schema for all of them does not name', 'GET', `unnamed/7/${shop}`, 'unnamed'],
   ['a body, below a decorator that replaces the method,', 'POST', 'wrapped', 'wrapped'],
 ] as const) {
   test(`a route that takes ${what} without a schema is refused, and the log names it`, async () => {

@@ -22,8 +22,8 @@ export class AccessGuard implements CanActivate {
 
     const { params } = context.switchToHttp().getRequest<NodeRequest>();
     const input = routeArguments(context, RouteParamtypes.BODY, RouteParamtypes.RAW_BODY, RouteParamtypes.PARAM);
-    const declared = routeArguments(context, RouteParamtypes.PARAM).flatMap(({ data }) =>
-      typeof data === 'string' ? data : Object.keys(params),
+    const declared = routeArguments(context, RouteParamtypes.PARAM).flatMap(({ data, schema }) =>
+      typeof data === 'string' ? data : Object.keys(schema?.shape ?? {}),
     );
     if (input.some(({ schema }) => !schema) || Object.keys(params).some((name) => !declared.includes(name))) {
       throw new Error(`${context.getClass().name}.${methodName(context)}: a body or path parameter has no schema`);

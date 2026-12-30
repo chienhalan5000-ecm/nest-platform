@@ -1,3 +1,4 @@
+import { Public } from '@chienhalan5000-ecm/nest-platform/http';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { z } from 'zod';
 import { Database } from './database.js';
@@ -9,6 +10,7 @@ export class PingsController {
   constructor(private readonly database: Database) {}
 
   /** Two writes in one transaction, so that a test can see a half of it. */
+  @Public()
   @Post()
   @HttpCode(202)
   ping(@Body({ schema: pingSchema }) { id }: z.infer<typeof pingSchema>) {

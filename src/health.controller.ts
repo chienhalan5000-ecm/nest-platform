@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
+import { Public } from './access.guard.js';
 
 /** Rejects while the service cannot work. `DatabaseModule` provides it; a service without one is ready once it runs. */
 export const READINESS = Symbol('readiness');
@@ -10,11 +11,13 @@ export class HealthController {
 
   constructor(@Optional() @Inject(READINESS) private readonly readiness?: Readiness) {}
 
+  @Public()
   @Get('healthz')
   alive() {
     return { status: 'ok' };
   }
 
+  @Public()
   @Get('readyz')
   async ready() {
     try {

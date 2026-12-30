@@ -18,6 +18,15 @@ const PRIVATE = ['client.address', 'network.peer.address', 'url.full', 'url.path
 class PrivateBatchSpanProcessor extends BatchSpanProcessor {
   override onEnd(span: ReadableSpan): void {
     for (const key of PRIVATE) delete span.attributes[key];
+    // The text of an error, in which PostgreSQL quotes values. Only the instrumentation of pg writes a text of its own, without
+    // values and with the SQLSTATE.
+    delete span.status.message;
+    if (span.instrumentationScope.name !== '@opentelemetry/instrumentation-pg') {
+      for (const { attributes } of span.events) {
+        delete attributes?.['exception.message'];
+        delete attributes?.['exception.stacktrace'];
+      }
+    }
     super.onEnd(span);
   }
 }

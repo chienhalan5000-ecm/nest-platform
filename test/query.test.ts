@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
-import { PlatformModule } from '@chienhalan5000-ecm/nest-platform/http';
+import { PlatformModule, Public } from '@chienhalan5000-ecm/nest-platform/http';
 import { Controller, Get, Query } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NodeAdapter } from '@nestjs/platform-node';
@@ -19,8 +19,10 @@ test('lets through what a handler declares and nothing else, also with a schema 
   const { prototype } = Prices;
   Controller()(Prices);
   Get('named')(prototype, 'named', Object.getOwnPropertyDescriptor(prototype, 'named')!);
+  Public()(prototype, 'named', Object.getOwnPropertyDescriptor(prototype, 'named')!);
   Query('page')(prototype, 'named', 0);
   Get('listed')(prototype, 'listed', Object.getOwnPropertyDescriptor(prototype, 'listed')!);
+  Public()(prototype, 'listed', Object.getOwnPropertyDescriptor(prototype, 'listed')!);
   Query({ schema: z.object({ page: z.string(), size: z.string().optional() }) })(prototype, 'listed', 0);
 
   const app = await NestFactory.create(

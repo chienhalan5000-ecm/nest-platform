@@ -1,6 +1,6 @@
 {
   "name": "@chienhalan5000-ecm/nest-platform",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Shared technical code of the ECM services on NestJS",
   "repository": {
     "type": "git",

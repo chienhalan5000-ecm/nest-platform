@@ -8,7 +8,7 @@ Why a package and why there: ADR 0023. Business code stays in the services.
 | `/start`              | `start(AppModule, loadConfig)`: the whole `main.ts`. Tracing first, settings, HTTP, an ordered stop within 10 s                       |
 | `/config`             | `platformSettings`, `secretFile`, `postgresUrlFile`, `readConfig`                                                                     |
 | `/database`           | `Database` (Kysely, a lost connection becomes a 503) and `DatabaseModule`. The only one a running service needs `pg` and `kysely` for |
-| `/http`               | `PlatformModule`: errors as problem+json, input schemas, unknown query parameters, `/healthz`, `/readyz`. `start` adds it             |
+| `/http`               | `PlatformModule`: closed routes, problem+json, input schemas, unknown query parameters, health checks. `start` adds it. `Public`      |
 | `/logger`, `/tracing` | JSON log lines with the trace id; OpenTelemetry. `start` uses both                                                                    |
 | `/testing`            | `Service`, `Collector`, `HungCollector`, `secretFile`: the built service as a process                                                 |
 | `/testing/database`   | `TestDatabase`, `Proxy`: a real PostgreSQL with the migrations of the service. Needs `pg` and `dbmate` in the service                 |
@@ -37,6 +37,11 @@ every service would get them.
 The test helpers take the name of the service from its `package.json`: `pricing` gets the database roles `pricing_migrate`,
 `pricing_app` and `pricing_relay`. `npm test` has to start in the root of the repo. `/testing/database` also needs
 `TEST_DATABASE_URL`, a superuser of a throwaway PostgreSQL; a service without a database does not import it.
+
+A route is closed until it says who may call it: without `@Public()` from `/http` it answers 401. The mark goes on a method, never on
+a whole class. Every `@Body`, `@RawBody` and `@Param` needs a `schema`: a route without one answers 500, and the log names it.
+What a handler reads from `@Req()` or a decorator of its own is not checked. A 401 or 403 leaves one log line, `Request refused`, with
+the status and the template of the route.
 
 A new repo also needs, once:
 

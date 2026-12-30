@@ -18,6 +18,7 @@ const PRIVATE = ['client.address', 'network.peer.address', 'url.full', 'url.path
 class PrivateBatchSpanProcessor extends BatchSpanProcessor {
   override onEnd(span: ReadableSpan): void {
     for (const key of PRIVATE) delete span.attributes[key];
+    delete span.status.message; // the text of the error, in which PostgreSQL quotes values; the code of the error stays
     super.onEnd(span);
   }
 }

@@ -54,6 +54,22 @@ test('keeps a query string out of traces and logs, also when it is refused', asy
   assert.doesNotMatch(JSON.stringify(collector.spans) + service.output.join(), /0912345678/);
 });
 
+test('keeps the values in an error of PostgreSQL out of traces', async () => {
+  await database.admin.query(`
+    CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'phone 0912345678 of %', NEW.id; END $$;
+    CREATE TRIGGER refuse BEFORE INSERT ON ping FOR EACH ROW EXECUTE FUNCTION refuse()`);
+  const service = await startSample(database.url('app'), { OTEL_EXPORTER_OTLP_ENDPOINT: collector.url });
+  const seen = collector.spans.length;
+  const id = crypto.randomUUID();
+  assert.equal((await service.post('/pings', { id })).status, 500);
+  await service.stop();
+  await database.admin.query('DROP FUNCTION refuse CASCADE');
+  const spans = JSON.stringify(collector.spans.slice(seen));
+  assert.match(spans, /P0001/); // the SQLSTATE stays, so the failed query is there
+  assert.doesNotMatch(spans, new RegExp(`0912345678|${id}`));
+});
+
 test('keeps the address of an outgoing request out of traces', async () => {
   const call = `const { tracing } = await import('@chienhalan5000-ecm/nest-platform/tracing');
     const { get } = await import('node:http');

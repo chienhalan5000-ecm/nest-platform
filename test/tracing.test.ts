@@ -70,6 +70,21 @@ test('keeps the values in an error of PostgreSQL out of traces', async () => {
   assert.doesNotMatch(spans, new RegExp(`0912345678|${id}`));
 });
 
+test('keeps the text of an error that a service records itself out of traces', async () => {
+  const record = `const { tracing } = await import('@chienhalan5000-ecm/nest-platform/tracing');
+    const { trace } = await import('@opentelemetry/api');
+    const span = trace.getTracer('test').startSpan('import');
+    span.recordException(new TypeError('phone 0912345678'));
+    span.end();
+    await tracing.shutdown();`;
+  const env = { ...process.env, OTEL_EXPORTER_OTLP_ENDPOINT: collector.url };
+  const seen = collector.spans.length;
+  await promisify(execFile)(process.execPath, ['--input-type=module', '-e', record], { env });
+  const spans = JSON.stringify(collector.spans.slice(seen));
+  assert.match(spans, /TypeError/);
+  assert.doesNotMatch(spans, /0912345678/);
+});
+
 test('keeps the address of an outgoing request out of traces', async () => {
   const call = `const { tracing } = await import('@chienhalan5000-ecm/nest-platform/tracing');
     const { get } = await import('node:http');

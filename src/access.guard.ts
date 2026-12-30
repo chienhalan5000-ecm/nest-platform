@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
+import type { NodeRequest } from '@nestjs/platform-node';
 import { methodName, routeArguments } from './route-arguments.js';
 
 const PUBLIC = 'ecm:public';
@@ -19,8 +20,12 @@ export class AccessGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     if (!Reflect.getMetadata(PUBLIC, context.getHandler())) throw new UnauthorizedException();
 
+    const { params } = context.switchToHttp().getRequest<NodeRequest>();
     const input = routeArguments(context, RouteParamtypes.BODY, RouteParamtypes.RAW_BODY, RouteParamtypes.PARAM);
-    if (input.some(({ schema }) => !schema)) {
+    const declared = routeArguments(context, RouteParamtypes.PARAM).flatMap(({ data }) =>
+      typeof data === 'string' ? data : Object.keys(params),
+    );
+    if (input.some(({ schema }) => !schema) || Object.keys(params).some((name) => !declared.includes(name))) {
       throw new Error(`${context.getClass().name}.${methodName(context)}: a body or path parameter has no schema`);
     }
     return true;

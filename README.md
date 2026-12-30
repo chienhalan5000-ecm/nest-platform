@@ -38,10 +38,10 @@ The test helpers take the name of the service from its `package.json`: `pricing`
 `pricing_app` and `pricing_relay`. `npm test` has to start in the root of the repo. `/testing/database` also needs
 `TEST_DATABASE_URL`, a superuser of a throwaway PostgreSQL; a service without a database does not import it.
 
-A route is closed until it says who may call it: without `@Public()` from `/http` it answers 401. The mark goes on a method, never on
-a whole class. Every `@Body`, `@RawBody` and `@Param` needs a `schema`: a route without one answers 500, and the log names it.
-What a handler reads from `@Req()` or a decorator of its own is not checked. A 401 or 403 leaves one log line, `Request refused`, with
-the status and the template of the route.
+A route is closed until it says who may call it: without `@Public()` from `/http` it answers 401. The mark goes on a method, never
+on a whole class. Every body and every path parameter needs a `schema`: a route without one answers 500, and the log names it. Not
+checked: `@Query`, `@Headers` and cookies without a `schema`, and a body that comes from `@Req()` or a decorator of your own. A
+401 or 403 leaves one log line, `Request refused`, with the status and the template of the route.
 
 A new repo also needs, once:
 

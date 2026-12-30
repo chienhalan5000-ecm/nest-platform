@@ -24,7 +24,7 @@ test('a route that does not say who may call it answers 401', async () => {
   assert.doesNotMatch(await response.text(), /reached/);
 });
 
-test('a route with a schema for its path parameter works and checks it', async () => {
+test('a route with a schema for its path parameter works and checks it, also when the controller inherits it', async () => {
   const response = await fetch(`${service.url}/access/checked/${shop}`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { id: shop });
@@ -36,6 +36,8 @@ for (const [what, method, path, handler] of [
   ['one field of a body', 'POST', 'field', 'field'],
   ['a raw body', 'POST', 'raw', 'raw'],
   ['one of two path parameters', 'GET', `path/${shop}/7`, 'path'],
+  ['a path parameter only through the request', 'GET', 'request/7', 'request'],
+  ['a path parameter that it does not declare', 'GET', `forgotten/7/${shop}`, 'forgotten'],
   ['a body, below a decorator that replaces the method,', 'POST', 'wrapped', 'wrapped'],
 ] as const) {
   test(`a route that takes ${what} without a schema is refused, and the log names it`, async () => {

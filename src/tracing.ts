@@ -18,7 +18,14 @@ const PRIVATE = ['client.address', 'network.peer.address', 'url.full', 'url.path
 class PrivateBatchSpanProcessor extends BatchSpanProcessor {
   override onEnd(span: ReadableSpan): void {
     for (const key of PRIVATE) delete span.attributes[key];
-    delete span.status.message; // the text of the error, in which PostgreSQL quotes values; the code of the error stays
+    // The text of an error, in which PostgreSQL quotes values. Its type stays, and so does an event that holds a text only: that
+    // text was written for the trace, such as the one with the SQLSTATE from the instrumentation of pg.
+    delete span.status.message;
+    for (const { attributes } of span.events) {
+      if (!attributes?.['exception.type']) continue;
+      delete attributes['exception.message'];
+      delete attributes['exception.stacktrace'];
+    }
     super.onEnd(span);
   }
 }

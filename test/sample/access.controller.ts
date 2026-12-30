@@ -1,5 +1,5 @@
 import { Public } from '@chienhalan5000-ecm/nest-platform/http';
-import { Body, Controller, ForbiddenException, Get, Param, Post, RawBody } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Param, Post, RawBody, Req } from '@nestjs/common';
 import { z } from 'zod';
 
 /** Replaces the method, as a decorator for a cache or a metric does, so the handler no longer has the name of the method. */
@@ -10,9 +10,17 @@ const Wrapped = () => (_target: object, _name: string, descriptor: PropertyDescr
   };
 };
 
+class Inherited {
+  @Public()
+  @Get('checked/:id')
+  checked(@Param('id', { schema: z.uuid() }) id: string) {
+    return { id };
+  }
+}
+
 /** What a new route can forget, and what the platform does then. */
 @Controller('access')
-export class AccessController {
+export class AccessController extends Inherited {
   @Get('unmarked/:id')
   unmarked() {
     return 'reached';
@@ -22,12 +30,6 @@ export class AccessController {
   @Get('forbidden/:id')
   forbidden(@Param('id', { schema: z.string() }) id: string) {
     throw new ForbiddenException(`Not for ${id}`);
-  }
-
-  @Public()
-  @Get('checked/:id')
-  checked(@Param('id', { schema: z.uuid() }) id: string) {
-    return { id };
   }
 
   @Public()
@@ -51,6 +53,18 @@ export class AccessController {
   @Public()
   @Get('unchecked/path/:shop/:id')
   path(@Param('shop', { schema: z.uuid() }) _shop: string, @Param('id') _id: string) {
+    return 'reached';
+  }
+
+  @Public()
+  @Get('unchecked/request/:id')
+  request(@Req() _request: unknown) {
+    return 'reached';
+  }
+
+  @Public()
+  @Get('unchecked/forgotten/:shop/:id')
+  forgotten(@Param('id', { schema: z.uuid() }) _id: string) {
     return 'reached';
   }
 

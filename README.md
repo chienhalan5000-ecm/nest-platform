@@ -48,7 +48,7 @@ route.
 A new repo also needs, once:
 
 1. Read access to the package, on the web only: the settings of the package, "Manage Actions access", add the repo, role Read.
-2. In its workflows `packages: read` and `npm_token: ${{ secrets.GITHUB_TOKEN }}`, see `ci/README.md` in `infra`.
+2. In its workflows `packages: read` and `npm_token: ${{ secrets.GITHUB_TOKEN }}`, see the README of the repo `ci`.
 3. In its Dockerfile, so that the token is in no layer:
 
        RUN --mount=type=secret,id=npm_token,required=true NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token)" npm ci

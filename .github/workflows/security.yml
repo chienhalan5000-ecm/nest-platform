@@ -1,4 +1,4 @@
-# The checks and what fails a build: infra/ci/README.md. There is no image: this repo is a library.
+# The checks and what fails a build: README.md of the repo ci. There is no image: this repo is a library.
 name: security
 
 on:
@@ -18,4 +18,4 @@ concurrency:
 
 jobs:
   scan:
-    uses: chienhalan5000-ecm/infra/.github/workflows/security-scan.yml@v1.1.0
+    uses: chienhalan5000-ecm/ci/.github/workflows/security-scan.yml@v1.0.0
